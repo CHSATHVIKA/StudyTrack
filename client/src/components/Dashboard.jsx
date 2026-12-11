@@ -16,7 +16,7 @@ export default function Dashboard({ subjects, tasks }) {
   ];
 
   return (
-    <section className="card">
+    <section className="card" id="dashboard">
       <h2>Dashboard</h2>
 
       <div className="stats">

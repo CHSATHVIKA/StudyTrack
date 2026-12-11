@@ -17,7 +17,7 @@ export default function SubjectPanel({ subjects, onAdd, onDelete }) {
   }
 
   return (
-    <section className="card">
+    <section className="card" id="subjects">
       <h2>Subjects</h2>
       <form onSubmit={handleSubmit} className="row">
         <input

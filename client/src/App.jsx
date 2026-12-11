@@ -47,9 +47,20 @@ export default function App() {
 
   return (
     <>
+      <nav className="navbar">
+        <div className="container nav-inner">
+          <a href="#" className="brand">📚 StudyTrack</a>
+          <div className="nav-links">
+            <a href="#dashboard">Dashboard</a>
+            <a href="#subjects">Subjects</a>
+            <a href="#tasks">Tasks</a>
+          </div>
+        </div>
+      </nav>
+
       <header className="hero">
         <div className="container">
-          <h1>📚 StudyTrack</h1>
+          <h1>Your study plan, in one place</h1>
           <p>Plan your subjects, track your tasks, never miss a deadline.</p>
         </div>
       </header>

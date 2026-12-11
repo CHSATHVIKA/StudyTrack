@@ -54,7 +54,7 @@ export default function TaskList({ tasks, subjects, onToggle, onEdit, onDelete }
   });
 
   return (
-    <section className="card">
+    <section className="card" id="tasks">
       <h2>Tasks</h2>
 
       <div className="row filters">
@@ -98,7 +98,13 @@ export default function TaskList({ tasks, subjects, onToggle, onEdit, onDelete }
       <ul className="task-list">
         {sorted.map((task) => (
           <li key={task._id} className={isOverdue(task) ? "overdue" : task.done ? "done" : ""}>
-            <input type="checkbox" checked={task.done} onChange={() => onToggle(task)} />
+            <button
+              className={`check ${task.done ? "checked" : ""}`}
+              onClick={() => onToggle(task)}
+              title={task.done ? "Mark as not done" : "Mark as done"}
+            >
+              ✓
+            </button>
             <div className="task-info">
               <span className="task-title">{task.title}</span>
               <span className="task-meta">
@@ -106,6 +112,7 @@ export default function TaskList({ tasks, subjects, onToggle, onEdit, onDelete }
                   {task.subject?.name || "No subject"}
                 </span>
                 due {new Date(task.deadline).toLocaleDateString(undefined, { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })}
+                {task.done && <span className="label completed">Completed</span>}
                 {isDueToday(task) && <span className="label today">Due today</span>}
                 {isOverdue(task) && <span className="label late">Overdue</span>}
               </span>
