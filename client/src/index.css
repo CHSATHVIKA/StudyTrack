@@ -182,6 +182,8 @@ footer { text-align: center; color: #9ca3af; font-size: 0.85rem; padding: 8px 0 
   .stats { grid-template-columns: repeat(2, 1fr); }
   .progress-row { grid-template-columns: 100px 1fr 40px; }
   .hero h1 { font-size: 1.6rem; }
+  .filters input[type="search"] { flex-basis: 100%; }
+  .filters select { flex: 1; }
   .brand { white-space: nowrap; font-size: 1rem; }
   .nav-links { gap: 0; }
   .nav-links a { padding: 6px 6px; font-size: 0.85rem; }
