@@ -5,6 +5,7 @@ const emptyForm = { title: "", subject: "", deadline: "", priority: "Medium" };
 
 export default function TaskForm({ subjects, editingTask, onSave, onDone }) {
   const [form, setForm] = useState(emptyForm);
+  const [saving, setSaving] = useState(false); // true while the request is on its way
 
   // when "Edit" is clicked on a task, fill the form with its values
   useEffect(() => {
@@ -26,7 +27,10 @@ export default function TaskForm({ subjects, editingTask, onSave, onDone }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (saving) return; // ignore a second click while saving
+    setSaving(true);
     const ok = await onSave(form);
+    setSaving(false);
     if (ok) {
       setForm(emptyForm);
       onDone();
@@ -55,7 +59,9 @@ export default function TaskForm({ subjects, editingTask, onSave, onDone }) {
         </select>
 
         <div className="row">
-          <button type="submit">{editingTask ? "Save changes" : "Add task"}</button>
+          <button type="submit" disabled={saving}>
+            {saving ? "Saving..." : editingTask ? "Save changes" : "Add task"}
+          </button>
           {editingTask && (
             <button type="button" className="secondary" onClick={onDone}>Cancel</button>
           )}

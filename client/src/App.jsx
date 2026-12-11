@@ -16,7 +16,13 @@ export default function App() {
   async function loadData() {
     try {
       setSubjects(await api.getSubjects());
-      setTasks(await api.getTasks());
+      const freshTasks = await api.getTasks();
+      setTasks(freshTasks);
+      // if the task being edited no longer exists (deleted directly, or with its subject),
+      // close the edit form so it goes back to "Add task"
+      setEditingTask((current) =>
+        current && freshTasks.some((t) => t._id === current._id) ? current : null
+      );
     } catch (err) {
       setError(err.message);
     }

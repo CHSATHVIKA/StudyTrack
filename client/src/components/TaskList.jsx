@@ -1,11 +1,17 @@
 // List of tasks with filters. Overdue tasks are shown in red.
 import { useState } from "react";
 
+// Deadlines are plain dates. The server sends "2026-12-14" back as "2026-12-14T00:00:00.000Z",
+// so the first 10 characters are always the date the user picked, in any timezone.
+
+// today's date in the user's own timezone, as "YYYY-MM-DD" ("en-CA" uses that format)
+function todayString() {
+  return new Date().toLocaleDateString("en-CA");
+}
+
 // a task is overdue if it is not done and its deadline day has passed
 export function isOverdue(task) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return !task.done && new Date(task.deadline) < today;
+  return !task.done && task.deadline.slice(0, 10) < todayString();
 }
 
 export default function TaskList({ tasks, subjects, onToggle, onEdit, onDelete }) {
@@ -53,7 +59,7 @@ export default function TaskList({ tasks, subjects, onToggle, onEdit, onDelete }
             <div className="task-info">
               <span className="task-title">{task.title}</span>
               <span className="muted">
-                {task.subject?.name} · due {new Date(task.deadline).toLocaleDateString()}
+                {task.subject?.name} · due {new Date(task.deadline).toLocaleDateString(undefined, { timeZone: "UTC" })}
                 {isOverdue(task) && " · OVERDUE"}
               </span>
             </div>
