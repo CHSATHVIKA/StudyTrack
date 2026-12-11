@@ -18,12 +18,17 @@ export default function TaskList({ tasks, subjects, onToggle, onEdit, onDelete }
   const [subjectFilter, setSubjectFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
+  const [search, setSearch] = useState("");
+
+  // search ignores upper/lower case: "optics" finds "Revise Optics"
+  const searchText = search.trim().toLowerCase();
 
   const shown = tasks.filter(
     (t) =>
       (!subjectFilter || t.subject?._id === subjectFilter) &&
       (!statusFilter || (statusFilter === "done" ? t.done : !t.done)) &&
-      (!priorityFilter || t.priority === priorityFilter)
+      (!priorityFilter || t.priority === priorityFilter) &&
+      (!searchText || t.title.toLowerCase().includes(searchText))
   );
 
   return (
@@ -31,6 +36,12 @@ export default function TaskList({ tasks, subjects, onToggle, onEdit, onDelete }
       <h2>Tasks</h2>
 
       <div className="row filters">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search tasks by title"
+        />
         <select value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)}>
           <option value="">All subjects</option>
           {subjects.map((s) => (
