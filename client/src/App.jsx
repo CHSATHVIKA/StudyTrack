@@ -1,0 +1,78 @@
+// Main page: loads subjects and tasks, and passes them to the parts of the page.
+import { useEffect, useState } from "react";
+import * as api from "./api";
+import Dashboard from "./components/Dashboard";
+import SubjectPanel from "./components/SubjectPanel";
+import TaskForm from "./components/TaskForm";
+import TaskList from "./components/TaskList";
+
+export default function App() {
+  const [subjects, setSubjects] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [editingTask, setEditingTask] = useState(null); // task shown in the form for editing
+  const [error, setError] = useState("");
+
+  // load everything from the server
+  async function loadData() {
+    try {
+      setSubjects(await api.getSubjects());
+      setTasks(await api.getTasks());
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  // run a server action, show any error, then reload the data
+  async function run(action) {
+    setError("");
+    try {
+      await action();
+      await loadData();
+      return true;
+    } catch (err) {
+      setError(err.message);
+      return false;
+    }
+  }
+
+  return (
+    <div className="container">
+      <header>
+        <h1>📚 StudyTrack</h1>
+        <p>Plan your subjects, track your tasks, never miss a deadline.</p>
+      </header>
+
+      {error && <div className="error">{error}</div>}
+
+      <Dashboard subjects={subjects} tasks={tasks} />
+
+      <div className="columns">
+        <SubjectPanel
+          subjects={subjects}
+          onAdd={(name) => run(() => api.addSubject(name))}
+          onDelete={(id) => run(() => api.deleteSubject(id))}
+        />
+        <TaskForm
+          subjects={subjects}
+          editingTask={editingTask}
+          onSave={(task) =>
+            run(() => (editingTask ? api.updateTask(editingTask._id, task) : api.addTask(task)))
+          }
+          onDone={() => setEditingTask(null)}
+        />
+      </div>
+
+      <TaskList
+        tasks={tasks}
+        subjects={subjects}
+        onToggle={(task) => run(() => api.updateTask(task._id, { done: !task.done }))}
+        onEdit={(task) => setEditingTask(task)}
+        onDelete={(id) => run(() => api.deleteTask(id))}
+      />
+    </div>
+  );
+}

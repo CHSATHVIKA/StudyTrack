@@ -1,0 +1,68 @@
+// List of tasks with filters. Overdue tasks are shown in red.
+import { useState } from "react";
+
+// a task is overdue if it is not done and its deadline day has passed
+export function isOverdue(task) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return !task.done && new Date(task.deadline) < today;
+}
+
+export default function TaskList({ tasks, subjects, onToggle, onEdit, onDelete }) {
+  const [subjectFilter, setSubjectFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [priorityFilter, setPriorityFilter] = useState("");
+
+  const shown = tasks.filter(
+    (t) =>
+      (!subjectFilter || t.subject?._id === subjectFilter) &&
+      (!statusFilter || (statusFilter === "done" ? t.done : !t.done)) &&
+      (!priorityFilter || t.priority === priorityFilter)
+  );
+
+  return (
+    <section className="card">
+      <h2>Tasks</h2>
+
+      <div className="row filters">
+        <select value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)}>
+          <option value="">All subjects</option>
+          {subjects.map((s) => (
+            <option key={s._id} value={s._id}>{s.name}</option>
+          ))}
+        </select>
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <option value="">All status</option>
+          <option value="pending">Pending</option>
+          <option value="done">Done</option>
+        </select>
+        <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)}>
+          <option value="">All priority</option>
+          <option>High</option>
+          <option>Medium</option>
+          <option>Low</option>
+        </select>
+      </div>
+
+      {shown.length === 0 && <p className="muted">No tasks to show.</p>}
+
+      <ul className="task-list">
+        {shown.map((task) => (
+          <li key={task._id} className={isOverdue(task) ? "overdue" : task.done ? "done" : ""}>
+            <input type="checkbox" checked={task.done} onChange={() => onToggle(task)} />
+            <div className="task-info">
+              <span className="task-title">{task.title}</span>
+              <span className="muted">
+                {task.subject?.name} · due {new Date(task.deadline).toLocaleDateString()}
+                {isOverdue(task) && " · OVERDUE"}
+              </span>
+            </div>
+            <span className={`badge ${task.priority.toLowerCase()}`}>{task.priority}</span>
+            <button className="link" onClick={() => onEdit(task)}>edit</button>
+            <button className="link danger" onClick={() => onDelete(task._id)}>delete</button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
