@@ -14,11 +14,15 @@ export function isOverdue(task) {
   return !task.done && task.deadline.slice(0, 10) < todayString();
 }
 
+// used to sort by priority: smaller number comes first
+const priorityOrder = { High: 0, Medium: 1, Low: 2 };
+
 export default function TaskList({ tasks, subjects, onToggle, onEdit, onDelete }) {
   const [subjectFilter, setSubjectFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
   const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("deadline");
 
   // search ignores upper/lower case: "optics" finds "Revise Optics"
   const searchText = search.trim().toLowerCase();
@@ -30,6 +34,18 @@ export default function TaskList({ tasks, subjects, onToggle, onEdit, onDelete }
       (!priorityFilter || t.priority === priorityFilter) &&
       (!searchText || t.title.toLowerCase().includes(searchText))
   );
+
+  // sort a copy, so the original tasks array is not changed.
+  // Dates come from the server as ISO text ("2026-12-14T..."), which sorts correctly as text.
+  const sorted = [...shown].sort((a, b) => {
+    if (sortBy === "newest") {
+      return b.createdAt.localeCompare(a.createdAt); // most recently added first
+    }
+    if (sortBy === "priority" && a.priority !== b.priority) {
+      return priorityOrder[a.priority] - priorityOrder[b.priority]; // High first
+    }
+    return a.deadline.localeCompare(b.deadline); // earliest deadline first (also breaks priority ties)
+  });
 
   return (
     <section className="card">
@@ -59,12 +75,17 @@ export default function TaskList({ tasks, subjects, onToggle, onEdit, onDelete }
           <option>Medium</option>
           <option>Low</option>
         </select>
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+          <option value="deadline">Sort: deadline</option>
+          <option value="priority">Sort: priority</option>
+          <option value="newest">Sort: newest</option>
+        </select>
       </div>
 
       {shown.length === 0 && <p className="muted">No tasks to show.</p>}
 
       <ul className="task-list">
-        {shown.map((task) => (
+        {sorted.map((task) => (
           <li key={task._id} className={isOverdue(task) ? "overdue" : task.done ? "done" : ""}>
             <input type="checkbox" checked={task.done} onChange={() => onToggle(task)} />
             <div className="task-info">
