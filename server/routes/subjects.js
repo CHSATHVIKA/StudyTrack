@@ -18,6 +18,9 @@ router.get("/", async (req, res, next) => {
 // POST /api/subjects -> add a subject
 router.post("/", async (req, res, next) => {
   try {
+    if (await nameTaken(req.body.name)) {
+      return res.status(400).json({ message: `A subject named "${req.body.name.trim()}" already exists` });
+    }
     const subject = await Subject.create({ name: req.body.name });
     res.status(201).json(subject);
   } catch (err) {
@@ -28,6 +31,10 @@ router.post("/", async (req, res, next) => {
 // PUT /api/subjects/:id -> rename a subject
 router.put("/:id", async (req, res, next) => {
   try {
+    // the subject itself is skipped, so "physics" can still be renamed to "Physics"
+    if (await nameTaken(req.body.name, req.params.id)) {
+      return res.status(400).json({ message: `A subject named "${req.body.name.trim()}" already exists` });
+    }
     const subject = await Subject.findByIdAndUpdate(
       req.params.id,
       { name: req.body.name },
@@ -51,5 +58,17 @@ router.delete("/:id", async (req, res, next) => {
     next(err);
   }
 });
+
+// Is this name already used by another subject? Upper/lower case is ignored.
+// The "collation" with strength 2 tells MongoDB to compare "physics" and "Physics" as equal.
+async function nameTaken(name, exceptId) {
+  // an empty or missing name is not "taken"; the Subject model rejects it with its own message
+  if (typeof name !== "string" || !name.trim()) return false;
+
+  const filter = { name: name.trim() };
+  if (exceptId) filter._id = { $ne: exceptId }; // when renaming, ignore the subject itself
+  const found = await Subject.exists(filter).collation({ locale: "en", strength: 2 });
+  return Boolean(found);
+}
 
 module.exports = router;
