@@ -62,7 +62,9 @@ Tests: `cd server && npm test`
 - Manually tested: adding/editing/deleting subjects and tasks, marking done, filters, past-deadline and empty-field errors, invalid ids, server offline message
 
 ## Screenshots
-_coming soon_
+![StudyTrack on desktop](docs/screenshots/desktop.png)
+
+<img src="docs/screenshots/mobile.png" alt="StudyTrack on mobile" width="300">
 
 ## Known limitations
 - No login yet, so all users share the same data

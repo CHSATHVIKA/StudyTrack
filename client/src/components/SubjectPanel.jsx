@@ -1,5 +1,6 @@
 // Add a subject, see the list, delete a subject.
 import { useState } from "react";
+import { subjectColor } from "../colors";
 
 export default function SubjectPanel({ subjects, onAdd, onDelete }) {
   const [name, setName] = useState("");
@@ -28,11 +29,19 @@ export default function SubjectPanel({ subjects, onAdd, onDelete }) {
         <button type="submit" disabled={saving}>{saving ? "Adding..." : "Add"}</button>
       </form>
 
-      {subjects.length === 0 && <p className="muted">No subjects yet. Add your first one.</p>}
+      {subjects.length === 0 && (
+        <div className="empty">
+          <span>📚</span>
+          <p>No subjects yet. Add your first one, like "Physics".</p>
+        </div>
+      )}
       <ul className="subject-list">
         {subjects.map((s) => (
           <li key={s._id}>
-            {s.name}
+            <span className="subject-name">
+              <span className="dot" style={{ background: subjectColor(s._id, subjects) }} />
+              {s.name}
+            </span>
             <button
               className="link danger"
               onClick={() => {

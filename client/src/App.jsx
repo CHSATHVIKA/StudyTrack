@@ -46,39 +46,45 @@ export default function App() {
   }
 
   return (
-    <div className="container">
-      <header>
-        <h1>📚 StudyTrack</h1>
-        <p>Plan your subjects, track your tasks, never miss a deadline.</p>
+    <>
+      <header className="hero">
+        <div className="container">
+          <h1>📚 StudyTrack</h1>
+          <p>Plan your subjects, track your tasks, never miss a deadline.</p>
+        </div>
       </header>
 
-      {error && <div className="error">{error}</div>}
+      <main className="container">
+        {error && <div className="error">{error}</div>}
 
-      <Dashboard subjects={subjects} tasks={tasks} />
+        <Dashboard subjects={subjects} tasks={tasks} />
 
-      <div className="columns">
-        <SubjectPanel
+        <div className="columns">
+          <SubjectPanel
+            subjects={subjects}
+            onAdd={(name) => run(() => api.addSubject(name))}
+            onDelete={(id) => run(() => api.deleteSubject(id))}
+          />
+          <TaskForm
+            subjects={subjects}
+            editingTask={editingTask}
+            onSave={(task) =>
+              run(() => (editingTask ? api.updateTask(editingTask._id, task) : api.addTask(task)))
+            }
+            onDone={() => setEditingTask(null)}
+          />
+        </div>
+
+        <TaskList
+          tasks={tasks}
           subjects={subjects}
-          onAdd={(name) => run(() => api.addSubject(name))}
-          onDelete={(id) => run(() => api.deleteSubject(id))}
+          onToggle={(task) => run(() => api.updateTask(task._id, { done: !task.done }))}
+          onEdit={(task) => setEditingTask(task)}
+          onDelete={(id) => run(() => api.deleteTask(id))}
         />
-        <TaskForm
-          subjects={subjects}
-          editingTask={editingTask}
-          onSave={(task) =>
-            run(() => (editingTask ? api.updateTask(editingTask._id, task) : api.addTask(task)))
-          }
-          onDone={() => setEditingTask(null)}
-        />
-      </div>
+      </main>
 
-      <TaskList
-        tasks={tasks}
-        subjects={subjects}
-        onToggle={(task) => run(() => api.updateTask(task._id, { done: !task.done }))}
-        onEdit={(task) => setEditingTask(task)}
-        onDelete={(id) => run(() => api.deleteTask(id))}
-      />
-    </div>
+      <footer>Built with React, Express &amp; MongoDB</footer>
+    </>
   );
 }

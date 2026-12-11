@@ -1,5 +1,6 @@
 // List of tasks with filters. Overdue tasks are shown in red.
 import { useState } from "react";
+import { subjectColor } from "../colors";
 
 // Deadlines are plain dates. The server sends "2026-12-14" back as "2026-12-14T00:00:00.000Z",
 // so the first 10 characters are always the date the user picked, in any timezone.
@@ -12,6 +13,11 @@ function todayString() {
 // a task is overdue if it is not done and its deadline day has passed
 export function isOverdue(task) {
   return !task.done && task.deadline.slice(0, 10) < todayString();
+}
+
+// a task is due today if it is not done and its deadline is today
+function isDueToday(task) {
+  return !task.done && task.deadline.slice(0, 10) === todayString();
 }
 
 // used to sort by priority: smaller number comes first
@@ -82,7 +88,12 @@ export default function TaskList({ tasks, subjects, onToggle, onEdit, onDelete }
         </select>
       </div>
 
-      {shown.length === 0 && <p className="muted">No tasks to show.</p>}
+      {shown.length === 0 && (
+        <div className="empty">
+          <span>{tasks.length === 0 ? "📝" : "🔍"}</span>
+          <p>{tasks.length === 0 ? "No tasks yet. Add one using the form above." : "No tasks match your search or filters."}</p>
+        </div>
+      )}
 
       <ul className="task-list">
         {sorted.map((task) => (
@@ -90,9 +101,13 @@ export default function TaskList({ tasks, subjects, onToggle, onEdit, onDelete }
             <input type="checkbox" checked={task.done} onChange={() => onToggle(task)} />
             <div className="task-info">
               <span className="task-title">{task.title}</span>
-              <span className="muted">
-                {task.subject?.name} · due {new Date(task.deadline).toLocaleDateString(undefined, { timeZone: "UTC" })}
-                {isOverdue(task) && " · OVERDUE"}
+              <span className="task-meta">
+                <span className="tag" style={{ background: subjectColor(task.subject?._id, subjects) }}>
+                  {task.subject?.name || "No subject"}
+                </span>
+                due {new Date(task.deadline).toLocaleDateString(undefined, { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })}
+                {isDueToday(task) && <span className="label today">Due today</span>}
+                {isOverdue(task) && <span className="label late">Overdue</span>}
               </span>
             </div>
             <span className={`badge ${task.priority.toLowerCase()}`}>{task.priority}</span>
