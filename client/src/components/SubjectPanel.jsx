@@ -3,11 +3,15 @@ import { useState } from "react";
 
 export default function SubjectPanel({ subjects, onAdd, onDelete }) {
   const [name, setName] = useState("");
+  const [saving, setSaving] = useState(false); // true while the request is on its way
 
   async function handleSubmit(e) {
     e.preventDefault();
     if (!name.trim()) return; // simple check before calling the server
+    if (saving) return; // ignore a second click while saving
+    setSaving(true);
     const ok = await onAdd(name.trim());
+    setSaving(false);
     if (ok) setName("");
   }
 
@@ -21,7 +25,7 @@ export default function SubjectPanel({ subjects, onAdd, onDelete }) {
           placeholder="e.g. Physics"
           maxLength={50}
         />
-        <button type="submit">Add</button>
+        <button type="submit" disabled={saving}>{saving ? "Adding..." : "Add"}</button>
       </form>
 
       {subjects.length === 0 && <p className="muted">No subjects yet. Add your first one.</p>}
